@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>匿名チャット</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; }
+  .chat-app { width: 100%; max-width: 500px; height: 100vh; background: #fff; display: flex; flex-direction: column; }
+  .chat-messages { list-style: none; margin: 0; padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 10px 14px; border-radius: 12px; background: #e5e7eb; align-self: flex-start; word-break: break-word; max-width: 80%; }
+  .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #ddd; }
+  .chat-form input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+  .chat-form button { padding: 10px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="chat-app">
+  <ul id="messages" class="chat-messages"></ul>
+  <form id="chat-form" class="chat-form">
+    <input id="chat-input" type="text" placeholder="何か書く..." autocomplete="off" required />
+    <button type="submit">送信</button>
+  </form>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, onChildAdded } from "https://gstatic.com";
+
+  // ★ステップ1でコピーしたURLをここに貼る（最後の / は消す）
+  const firebaseConfig = {
+    databaseURL: "【ここにURLを貼る】"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const chatRef = ref(db, "messages");
+
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("chat-input");
+  const messages = document.getElementById("messages");
+
+  // 送信処理
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    push(chatRef, { text: text });
+    input.value = "";
+  });
+
+  // リアルタイム受信処理
+  onChildAdded(chatRef, (snapshot) => {
+    const data = snapshot.val();
+    const li = document.createElement("li");
+    li.className = "msg";
+    li.textContent = data.text;
+    messages.appendChild(li);
+    messages.scrollTop = messages.scrollHeight;
+  });
+</script>
+
+</body>
+</html>
